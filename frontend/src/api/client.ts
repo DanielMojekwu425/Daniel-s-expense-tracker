@@ -20,6 +20,17 @@ import type {
 
 const TOKEN_KEY = 'ledgerflow_jwt';
 
+function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '').trim();
+  if (!raw) return '/api';
+  const withProtocol =
+    raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+  const trimmed = withProtocol.replace(/\/$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE = resolveApiBase();
+
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -50,7 +61,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -192,7 +203,7 @@ export const api = {
 
   async downloadTransactionsCsv(filters: TransactionFilters = {}) {
     const token = getStoredToken();
-    const res = await fetch(`/api/transactions/export${buildTxQuery(filters)}`, {
+    const res = await fetch(`${API_BASE}/transactions/export${buildTxQuery(filters)}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new ApiError(res.status, 'Failed to export CSV');

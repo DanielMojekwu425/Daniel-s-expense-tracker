@@ -1,13 +1,13 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
     name: expense-tracker
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/expense_tracker}
-    username: ${SPRING_DATASOURCE_USERNAME:expense_user}
-    password: ${SPRING_DATASOURCE_PASSWORD:expense_pass}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:expense_tracker}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:expense_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:expense_pass}}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
